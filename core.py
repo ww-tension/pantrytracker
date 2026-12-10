@@ -13,3 +13,42 @@ def demo_records() -> list[dict[str, Any]]:
         {"name": "Пример 1", "quantity": 1, "unit": "шт", "expires": "2026-12-21"},
         {"name": "Пример 2", "quantity": 2, "unit": "шт", "expires": "2026-12-22"}
     ]
+
+
+def format_duration(minutes: int) -> str:
+    """Форматирует длительность в минутах в читаемый вид.
+
+    Длительность выражается в часах и минутах, например ``2 ч 15 мин``.
+    Часовое слагаемое опускается, если часов нет; отдельное упоминание
+    минут опускается, если их тоже нет.
+
+    Параметры
+    ----------
+    minutes:
+        Длительность в минутах. Должна быть неотрицательным целым числом.
+
+    Возвращает
+    ---------
+    str:
+        Строка с форматированной длительностью.
+
+    Raises
+    ------
+    TypeError:
+        Если ``minutes`` не является целым числом.
+    ValueError:
+        Если ``minutes`` отрицательно.
+    """
+    if isinstance(minutes, bool) or not isinstance(minutes, int):
+        raise TypeError("minutes должен быть целым числом")
+    if minutes < 0:
+        raise ValueError("minutes не может быть отрицательным")
+
+    hours, remainder = divmod(minutes, 60)
+    if hours and remainder:
+        return f"{hours} ч {remainder} мин"
+    if hours:
+        return f"{hours} ч"
+    if remainder:
+        return f"{remainder} мин"
+    return "0 мин"
