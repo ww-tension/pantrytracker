@@ -52,3 +52,38 @@ def format_duration(minutes: int) -> str:
     if remainder:
         return f"{remainder} мин"
     return "0 мин"
+
+
+def delete_record(records: list, record_id) -> list:
+    """Удаляет запись по ``record_id`` из ``records``.
+
+    Запись удаляется по полю ``id``. Если ни одна запись не совпадает с
+    ``record_id``, список остаётся без изменений. Отсутствие совпадения
+    не является ошибкой и не ломает список.
+
+    Параметры
+    ----------
+    records:
+        Список записей. Каждая запись должна поддерживать ``__eq__`` и
+        ``__hash__`` (обычно это хэшируемые кортежи или словари).
+
+    record_id:
+        Идентификатор записи, которую нужно удалить.
+
+    Возвращает
+    ---------
+    list:
+        Новый список с удалённой записью. Исходный список не изменяется.
+
+    Raises
+    ------
+    TypeError:
+        Если ``records`` не является списком или ``record_id`` не
+        хэшируемо (не может использоваться для сравнения).
+    """
+    if not isinstance(records, list):
+        raise TypeError("records должен быть списком")
+    if not isinstance(record_id, (str, int, float, bytes)):
+        raise TypeError("record_id должен быть хэшируемым")
+
+    return [record for record in records if record != record_id]
