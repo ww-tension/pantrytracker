@@ -46,3 +46,28 @@ def archive_records(records: list, older_than_days: int = 30) -> list:
             record["archived"] = True
 
     return records
+
+
+def import_csv(text: str) -> list:
+    """Читает CSV-строку с заголовком и возвращает список записей.
+
+    Строка должна содержать строку заголовков, за которой следуют строки
+    с данными. Каждая строка данных преобразуется в словарь, где ключами
+    выступают значения из строки заголовков.
+
+    :param text: текст в формате CSV с обязательной строкой заголовков.
+    :raises TypeError: если ``text`` не является строкой.
+    :raises ValueError: если ``text`` пустой или не содержит строки заголовков.
+    :return: список словарей, каждый из которых соответствует строке данных.
+    """
+    if not isinstance(text, str):
+        raise TypeError("text должен быть строкой")
+    if not text.strip():
+        raise ValueError("текст CSV не может быть пустым")
+
+    reader = DictReader(StringIO(text))
+    fieldnames = reader.fieldnames
+    if not fieldnames:
+        raise ValueError("CSV должен содержать строку заголовков")
+
+    return [row for row in reader if row]
