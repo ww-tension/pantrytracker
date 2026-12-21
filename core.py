@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import field
 from typing import Any
+
 
 RECORD_FIELDS = ("name", "quantity", "unit", "expires")
 
@@ -87,3 +89,78 @@ def delete_record(records: list, record_id) -> list:
         raise TypeError("record_id должен быть хэшируемым")
 
     return [record for record in records if record != record_id]
+
+
+def check_integrity(records: list) -> list[str]:
+    """Проверяет целостность списка записей pantry.
+
+    Находит записи с пустыми обязательными полями и записи с некорректными
+    значениями полей ``name``, ``quantity``, ``unit`` и ``expires``.
+
+    Параметры
+    ----------
+    records:
+        Список записей. Каждая запись должна быть словарём, содержащим
+        обязательные поля из ``RECORD_FIELDS``.
+
+    Возвращает
+    ---------
+    list[str]:
+        Список сообщений об ошибках. Каждое сообщение описывает конкретную
+        запись и проблемное поле. Если список не содержит проблем,
+        возвращается пустой список.
+
+    Raises
+    ------
+    TypeError:
+        Если ``records`` не является списком.
+    """
+    if not isinstance(records, list):
+        raise TypeError("records должен быть списком")
+
+    problems: list[str] = []
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            problems.append(f"Запись #{index}: не словарь")
+            continue
+        for field in RECORD_FIELDS:
+            if field not in record:
+                problems.append(f"Запись #{index}: отсутствует поле '{field}'")
+                continue
+            if record[field] is None:
+                problems.append(f"Запись #{index}: поле '{field}' равно None")
+                continue
+            if not record[field].strip():
+                problems.append(f"Запись #{index}: пустое поле '{field}'")
+                continue
+            if not _is_valid_value(field, record[field]):
+                problems.append(
+                    f"Запись #{index}: некорректное значение '{field}'"
+                )
+    return problems
+
+def _is_valid_value(field: str, value: Any) -> bool:
+    """Проверяет, что значение поля имеет допустимый формат.
+
+    Параметры
+    ----------
+    field:
+        Имя проверяемого поля.
+
+    value:
+        Значение поля.
+
+    Возвращает
+    ---------
+    bool:
+        ``True``, если значение допустимо, иначе ``False``.
+    """
+    if field == "name":
+        return isinstance(value, str)
+    if field == "quantity":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if field == "unit":
+        return isinstance(value, str)
+    if field == "expires":
+        return isinstance(value, str)
+    return True
