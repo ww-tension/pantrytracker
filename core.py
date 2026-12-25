@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import field
+from pathlib import Path
 from typing import Any
 
 
@@ -164,3 +165,59 @@ def _is_valid_value(field: str, value: Any) -> bool:
     if field == "expires":
         return isinstance(value, str)
     return True
+
+
+def default_settings(
+    data_dir: str | Path = "pantry_data",
+    page_size: int = 10,
+    date_format: str = "%Y-%m-%d",
+) -> dict[str, Any]:
+    """Настройки проекта PantryTracker по умолчанию.
+
+    Возвращает словарь с базовыми параметрами приложения:
+    путь к директории с данными, размер страницы при выводе списков
+    и формат даты, используемый при импорте и экспорте записей.
+
+    Параметры
+    ----------
+    data_dir:
+        Путь к директории, где хранятся данные проекта. По умолчанию —
+        ``"pantry_data"``. Если путь не существует, он будет создан.
+        Должен быть строкой или объектом ``Path``.
+
+    page_size:
+        Количество записей, отображаемых на одной странице. По умолчанию
+        ``10``. Должен быть неотрицательным целым числом.
+
+    date_format:
+        Формат даты для работы с полями ``expires``. По умолчанию
+        ``"%Y-%m-%d"`` (например, ``"2026-12-21"``). Должен быть строкой.
+
+    Возвращает
+    ---------
+    dict[str, Any]:
+        Словарь с ключами ``"data_dir"``, ``"page_size"`` и
+        ``"date_format"``.
+
+    Raises
+    ------
+    TypeError:
+        Если ``data_dir`` не строка и не ``Path``, ``page_size`` не
+        целое число или ``date_format`` не строка.
+    ValueError:
+        Если ``page_size`` отрицательное.
+    """
+    if not isinstance(data_dir, (str, Path)):
+        raise TypeError("data_dir должен быть строкой или Path")
+    if isinstance(page_size, bool) or not isinstance(page_size, int):
+        raise TypeError("page_size должен быть целым числом")
+    if page_size < 0:
+        raise ValueError("page_size не может быть отрицательным")
+    if not isinstance(date_format, str):
+        raise TypeError("date_format должен быть строкой")
+
+    return {
+        "data_dir": Path(data_dir),
+        "page_size": page_size,
+        "date_format": date_format,
+    }
