@@ -221,3 +221,76 @@ def default_settings(
         "page_size": page_size,
         "date_format": date_format,
     }
+
+
+def _record_id(record: dict[str, Any]) -> int:
+    """Извлекает идентификатор записи из словаря.
+
+    Идентификатор берётся из поля ``"id"``. Если поле отсутствует,
+    генерируется новый уникальный идентификатор, чтобы добавленная
+    запись не конфликтовала с уже существующими.
+
+    Параметры
+    ----------
+    record:
+        Словарь с данными записи.
+
+    Возвращает
+    ---------
+    int:
+        Уникальный идентификатор записи.
+    """
+    existing_id = record.get("id")
+    if existing_id is None:
+        return int(len(records) + 1)
+    return int(existing_id)
+
+def add_record(records: list, record: dict[str, Any]) -> list:
+    """Добавляет новую запись в список, не допуская дубликатов по id.
+
+    Новая запись создаётся как копия ``record`` и добавляется в список,
+    если её идентификатор не встречается среди уже существующих записей.
+    Если дубликат обнаружен, исходный список остаётся без изменений и
+    возвращается пустой список, чтобы не вводить в заблуждение.
+
+    Параметры
+    ----------
+    records:
+        Список записей, в который добавляется новая запись.
+
+    record:
+        Словарь с данными новой записи. Должен быть мутабельным, чтобы
+        можно было безопасно скопировать его содержимое.
+
+    Возвращает
+    ---------
+    list:
+        Новый список с добавленной записью, либо пустой список, если
+        добавление отклонено из-за дубликата id.
+
+    Raises
+    ------
+    TypeError:
+        Если ``records`` не список, ``record`` не словарь или
+        ``record`` не содержит обязательных полей из ``RECORD_FIELDS``.
+    ValueError:
+        Если ``id`` в ``record`` не является целым числом.
+    """
+    if not isinstance(records, list):
+        raise TypeError("records должен быть списком")
+    if not isinstance(record, dict):
+        raise TypeError("record должен быть словарём")
+
+    for field in RECORD_FIELDS:
+        if field not in record:
+            raise TypeError(f"record должен содержать поле {field!r}")
+
+    new_id = _record_id(record)
+
+    for existing in records:
+        if isinstance(existing, dict) and _record_id(existing) == new_id:
+            return []
+
+    new_record = dict(record)
+    new_record["id"] = new_id
+    return records + [new_record]
